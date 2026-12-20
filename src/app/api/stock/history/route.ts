@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-const API_KEY = '7c48d5d9a40542aa853b812fba65dff7';
+const API_KEY = process.env.TWELVEDATA_API_KEY;
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -11,6 +11,10 @@ export async function GET(request: Request) {
 
   if (!symbol) {
     return NextResponse.json({ error: 'Symbol is required' }, { status: 400 });
+  }
+
+  if (!API_KEY) {
+    return NextResponse.json({ error: 'TWELVEDATA_API_KEY is not configured' }, { status: 503 });
   }
 
   const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=${interval}&apikey=${API_KEY}&outputsize=100`;

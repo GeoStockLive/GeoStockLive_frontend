@@ -19,10 +19,10 @@ const SYMBOLS = [
   { id: 'EUR/USD', name: 'Euro / USD', type: 'Forex' },
 ];
 
-const API_KEY = '7c48d5d9a40542aa853b812fba65dff7';
+const API_KEY = process.env.NEXT_PUBLIC_TWELVEDATA_API_KEY || '';
 
 export default function OrderBookPage() {
-  const { isLoaded, userId } = useAuth();
+  const { isLoaded, userId, getToken } = useAuth();
   const [symbol, setSymbol] = useState(SYMBOLS[0]);
   const [chartInterval, setChartInterval] = useState('5min');
   const [orderType, setOrderType] = useState('Limit Order');
@@ -76,9 +76,11 @@ export default function OrderBookPage() {
     try {
       setTradeMsg('Executing...');
       const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+      const token = await getToken();
+      if (!token) throw new Error('Authentication token unavailable');
       const res = await fetch(`${apiBase}/portfolio/${userId}/trade`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
           asset: symbol.id,
           action: action,
